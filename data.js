@@ -16,7 +16,7 @@
 //   t:'srcMul'  src(内訳のキーの配列)の発射数 +hits、ダメージ ×(1+v+vS×(n−1))
 //   t:'tick'    スキルと関係なく iv 秒ごとに dm(of:'base' なら基礎ダメージの倍率)。on 秒動いて off 秒止まる。pc でプロック。クリなし
 //   t:'armor'   敵のアーマーに v(+vS)を足す(負で下げる)。perHit:true=ヒットごとに永続で足す。hn=hn 回ヒット後に足し dur(+durS)秒続く
-// 判定の順番: stack:'always' の proc が先、残りは IT に並んでいる順(Charged を Molten より前にしているのは乱数の順を合わせるため)
+// 判定の順番: stack:'always' の proc が先、残りは IT に並んでいる順(Charged → Molten → Hook → Polylute の順は、乱数を引く順番を旧 sim.js に合わせるため)
 const IT=[
 {id:'syr',n:"Soldier's Syringe",r:'w',d:'攻撃速度 +15%',
   fx:[{t:'aspd',v:0.15,vS:0.15}]}, // 推定。要確認: Wiki「Soldier's Syringe」。+15%(+15%)
@@ -57,10 +57,6 @@ const IT=[
   fx:[{t:'luck',v:1,vS:1}]}, // 推定。要確認: Wiki「57 Leaf Clover」「Luck」。抽選 +1回(+1回)
 {id:'behemoth',n:'Brilliant Behemoth',r:'r',d:'全ヒットが爆発し合計60%(範囲4m、+2.5m)',
   fx:[{t:'proc',src:'behemoth',stack:'always',dm:0.6,dmS:0,pc:0}]}, // 推定。要確認: Wiki「Brilliant Behemoth」。合計60%、半径4m(+2.5m、単体の計算には関係しない)。重ねても倍率は増えない。プロック係数0(他アイテムを発動しない)
-{id:'hook',n:'Sentient Meat Hook',r:'r',d:'約16.7%でフック 合計100%、10体(+5)。確率は双曲線で増加(2個で約28.6%)',
-  fx:[{t:'proc',src:'hook',p:0.2,stack:'hyper',dm:1,dmS:0,hits:1,hitsS:0,tg:10,tgS:5,pc:0.33}]},
-  // 確率: 検索結果より(Wiki「Sentient Meat Hook」の抜粋)。説明文の「20%(+20%)」は係数で、実際は 1-1/(1+0.2×個数) → 1個16.7%、2個28.6%
-  // pc 0.33: 検索結果より(同ページの抜粋)。合計100%、10体(+5) は // 推定
 {id:'icbm',n:'Pocket I.C.B.M.',r:'r',d:'ミサイル +2発、ダメージ +0%(+50%)',
   fx:[{t:'srcMul',src:['atg'],hits:2,v:0,vS:0.5}]},
   // // 推定(Wiki「Pocket I.C.B.M.」で要確認)。ミサイル系アイテムとエクイップメントが +2発(1発ずつプロック)。2個目以降はミサイルのダメージ +50%ずつ
@@ -80,6 +76,10 @@ const IT=[
   fx:[{t:'proc',src:'molten',p:0.1,stack:'flat',dm:3,dmS:3,hits:3,pc:0.7}]}, // 推定。要確認: Wiki「Molten Perforator」。10%、3発 各合計300%(+300%)、プロック係数0.7
 {id:'glass',n:'Shaped Glass',r:'l',d:'基礎ダメージ ×2',
   fx:[{t:'base',v:1,stack:'mult'}]}, // 推定。要確認: Wiki「Shaped Glass」。基礎ダメージ+100%(+100%、乗算で重なる)
+{id:'hook',n:'Sentient Meat Hook',r:'r',d:'約16.7%でフック 合計100%、10体(+5)。確率は双曲線で増加(2個で約28.6%)',
+  fx:[{t:'proc',src:'hook',p:0.2,stack:'hyper',dm:1,dmS:0,hits:1,hitsS:0,tg:10,tgS:5,pc:0.33}]},
+  // 確率: 検索結果より(Wiki「Sentient Meat Hook」の抜粋)。説明文の「20%(+20%)」は係数で、実際は 1-1/(1+0.2×個数) → 1個16.7%、2個28.6%
+  // pc 0.33: 検索結果より(同ページの抜粋)。合計100%、10体(+5) は // 推定
 {id:'polylute',n:'Polylute',r:'v',d:'25%で雷 合計60%を3回(+3回)',
   fx:[{t:'proc',src:'polylute',p:0.25,stack:'flat',dm:0.6,dmS:0,hits:3,hitsS:3,pc:0.2}]}
   // 25%、同じ敵に合計60%×3回(+3回): 検索結果より(Polylute の解説の抜粋)。pc 0.2 は // 推定(Ukulele と同じと仮定)
