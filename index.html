@@ -16,8 +16,17 @@
 <p>キャラとアイテムを選ぶと、プロックの連鎖まで含めて400回の戦闘を計算します。結果は画面下にいつも表示されます。</p>
 </div></header>
 
+<section><div class="wrap card cmpbar">
+<label class="chk"><input id="cmp" type="checkbox">比較モード(ビルドAとBを並べて比べる)</label>
+<div id="slotUI" hidden>
+<div class="seg" id="slots" role="group" aria-label="編集するビルド"><button type="button" data-s="A">ビルドAを編集</button><button type="button" data-s="B">ビルドBを編集</button></div>
+<button type="button" class="copy" id="copy">今のビルドをコピー</button>
+<p class="note">キャラ・スキル・レベル・アイテムはビルドごとに保存されます。敵の設定はAとBで共通です。</p>
+</div>
+</div></section>
+
 <section><div class="wrap card">
-<h2><span class="steps"><b>1</b></span>キャラとスキル</h2>
+<h2><span class="steps"><b>1</b></span>キャラとスキル<small class="cur"></small></h2>
 <div class="chars" id="chars"></div>
 <div class="skills" id="skills"></div>
 <p class="skinfo" id="skinfo"></p>
@@ -26,7 +35,7 @@
 <div class="grid">
 <div><label for="bd">基礎ダメージ</label><input id="bd" type="number" min="1" step="0.1"></div>
 <div><label for="co">スキル倍率 %</label><input id="co" type="number" min="1" step="1"></div>
-<div><label for="pc">プロック係数</label><input id="pc" type="number" min="0" max="2" step="0.05"></div>
+<div><label for="pc">プロック係数</label><input id="pc" type="number" min="0" max="5" step="0.05"></div>
 <div><label for="hps">攻撃回数/秒</label><input id="hps" type="number" min="0.1" step="0.1"></div>
 <div><label for="pel">1回のヒット数</label><input id="pel" type="number" min="1" max="20" step="1"></div>
 </div>
@@ -36,19 +45,25 @@
 
 <section><div class="wrap card">
 <h2><span class="steps"><b>2</b></span>敵</h2>
-<div style="max-width:320px"><label for="hp">敵のHP</label><input id="hp" type="number" min="1" step="100"></div>
+<div class="grid enemy">
+<div><label for="hp">敵のHP</label><input id="hp" type="number" min="1" step="100"></div>
+<div><label for="armor">敵のアーマー</label><input id="armor" type="number" step="5" aria-describedby="armorNote"></div>
+</div>
+<p class="note" id="armorNote">ダメージは「100 ÷ (100 + アーマー)」倍になります。0なら軽減なし、100で半分です。マイナスにすると、ダメージが「2 − 100 ÷ (100 − アーマー)」倍に増えます(最大で2倍)。</p>
 <label class="chk"><input id="boss" type="checkbox">ボス(Armor-Piercing Roundsが効く)</label>
 <label class="chk"><input id="near" type="checkbox">13m以内(Focus Crystalが効く)</label>
 </div></section>
 
 <section><div class="wrap card">
-<h2><span class="steps"><b>3</b></span>アイテム</h2>
+<h2><span class="steps"><b>3</b></span>アイテム<small class="cur"></small></h2>
 <div class="btns" id="builds"></div>
 <div id="items"></div>
 </div></section>
 
 <section id="res"><div class="wrap card">
 <h2><span class="steps"><b>4</b></span>結果</h2>
+<div id="cmpRes" hidden></div>
+<h3 class="kh">今のビルドの詳細<small class="cur"></small></h3>
 <div class="kpis">
 <div class="kpi main"><b>単体DPS</b><span class="num" id="kDps">–</span></div>
 <div class="kpi"><b>撃破時間</b><span class="num" id="kTtk">–</span></div>
@@ -58,7 +73,7 @@
 <h3>ダメージの内訳</h3>
 <div id="brk"></div>
 <p class="side" id="side"></p>
-<h3>次に1個拾うと伸びるアイテム</h3>
+<h3>次に1個拾うと伸びるアイテム<small class="cur"></small></h3>
 <div id="rank"><p class="side">計算中…</p></div>
 <p class="note">今のビルドにそのアイテムを1個足したときの、単体DPSの伸び率です。</p>
 <details class="rule"><summary>計算のルールと簡略化している点</summary><ul>
@@ -68,12 +83,16 @@
 <li>Crowbar、Armor-Piercing Rounds、Focus Crystal、Delicate Watchは、それぞれ別の倍率として掛け算します。プロックのダメージにも効きます。</li>
 <li>「合計(TOTAL)ダメージ」系のプロックは、元のヒットのダメージを基準にし、クリティカルも引き継ぎます。</li>
 <li>発動確率は「アイテムの確率 × 元のヒットのプロック係数」です。57 Leaf Cloverは1個ごとに抽選を1回やり直せます。</li>
-<li>連鎖したプロック(AtG 1.0、Charged 1.0、Molten 0.7)はさらに別のアイテムを発動させます。同じアイテムは1回の連鎖で1度だけです。</li>
-<li>Ukuleleの雷は周りの別の敵に当たるものとして、単体DPSとは別枠で表示します。出血はまとめて一度に計上します。敵のアーマーは考えていません。</li>
+<li>連鎖したプロック(AtG 1.0、Charged 1.0、Molten 0.7、Sentient Meat Hook 0.33、Polylute 0.2)はさらに別のアイテムを発動させます。同じアイテムは1回の連鎖で1度だけです。</li>
+<li>Brilliant Behemothの爆発は、スキルのすべてのヒットで起きます。プロック係数は0なので、ほかのアイテムを発動させません。</li>
+<li>Ukuleleの雷は周りの別の敵に当たるものとして、単体DPSとは別枠で表示します。出血は3秒かけて入るダメージとして計上します。</li>
+<li>敵のアーマーがあると、すべてのダメージが「100 ÷ (100 + アーマー)」倍になります。アーマーがマイナスのときは「2 − 100 ÷ (100 − アーマー)」倍です。</li>
+<li>比較モードでは、ビルドAとBを同じ敵・同じ乱数で計算して並べます。</li>
 </ul></details>
 </div></section>
 
 <div class="dock"><div class="wrap">
+<button type="button" class="dslot" id="dSlot" hidden>A</button>
 <div><b>単体DPS</b><span class="num d" id="dDps">–</span></div>
 <div><b>撃破時間</b><span class="num" id="dTtk">–</span></div>
 <a href="#res">詳しく見る</a>
