@@ -17,6 +17,21 @@ const RAR_X={v:'紫(Void)'},COL_X={v:'var(--v)'};
 const rars=[...new Set([...Object.keys(RAR),...IT.map(t=>t.r)])].filter(r=>IT.some(t=>t.r===r));
 const rarName=r=>RAR[r]||RAR_X[r]||r;
 const rarCol=r=>COL[r]||COL_X[r]||'var(--mut)';
+// アイテムのアイコン(オリジナル)。レア度ごとの色と図形に、名前の頭文字2つを入れたインラインSVG。
+// 図形もレア度で変えるので、色が見分けにくくても区別できる。新しいアイテムやレア度にも自動で付く
+const SHAPE={
+  w:'<rect x="3" y="3" width="34" height="34" rx="8"/>',
+  g:'<circle cx="20" cy="20" r="18"/>',
+  r:'<path d="M20 1 39 20 20 39 1 20Z" stroke-linejoin="round"/>',
+  y:'<path d="M20 2 36 11v18L20 38 4 29V11Z" stroke-linejoin="round"/>',
+  l:'<path d="M20 2a18 18 0 1 0 0 36a18 18 0 1 0 0-36Z"/><circle cx="20" cy="20" r="14.5" fill="none" stroke="#14171b" stroke-width="1.5" opacity=".45"/>',
+  v:'<path d="M13 2h14l11 11v14L27 38H13L2 27V13Z" stroke-linejoin="round"/>'
+};
+const initials=n=>{const w=String(n).split(/\s+/).filter(x=>/[A-Za-z]/.test(x)&&!/^(of|the|mk\.?)$/i.test(x));
+  if(!w.length)return String(n).trim().slice(0,2).toUpperCase();
+  return(w.length>1?w[0][0]+w[w.length-1][0]:w[0].slice(0,2)).toUpperCase()};
+const icon=t=>{const c=rarCol(t.r),txt=initials(t.n);
+  return`<svg class="ico" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><g fill="${c}" stroke="${c}">${SHAPE[t.r]||SHAPE.w}</g><text x="20" y="20" dy=".35em" text-anchor="middle" font-size="${t.r==='r'?13:15}">${esc(txt)}</text></svg>`};
 const srcName=k=>(typeof SRC!=='undefined'&&SRC[k])||(IT.find(t=>t.id===k)||{}).n||k;
 
 const KEY='ror2dmg-v3';
@@ -35,7 +50,7 @@ const cfgOf=k=>k===S.cur?S:{...S,...S.slot[k]};
 
 $('chars').innerHTML=CH.map((c,i)=>`<button type="button" data-c="${i}">${esc(c.n)}</button>`).join('');
 $('builds').innerHTML=BUILDS.map((b,i)=>`<button type="button" data-b="${i}">${esc(b.n)}</button>`).join('');
-$('items').innerHTML=rars.map(r=>`<div class="rar"><i style="background:${rarCol(r)}"></i>${esc(rarName(r))}</div><div class="items">`+IT.filter(t=>t.r===r).map(t=>`<div class="it" id="t-${esc(t.id)}" style="--c:${rarCol(t.r)}"><div><strong>${esc(t.n)}</strong>${t.d?`<small>${esc(t.d)}</small>`:''}</div><div class="st"><button type="button" data-m="${esc(t.id)}" aria-label="${esc(t.n)}を減らす">−</button><output id="c-${esc(t.id)}">0</output><button type="button" data-p="${esc(t.id)}" aria-label="${esc(t.n)}を増やす">＋</button></div></div>`).join('')+'</div>').join('');
+$('items').innerHTML=rars.map(r=>`<div class="rar"><i style="background:${rarCol(r)}"></i>${esc(rarName(r))}</div><div class="items">`+IT.filter(t=>t.r===r).map(t=>`<div class="it" id="t-${esc(t.id)}" style="--c:${rarCol(t.r)}">${icon(t)}<div><strong>${esc(t.n)}</strong>${t.d?`<small>${esc(t.d)}</small>`:''}</div><div class="st"><button type="button" data-m="${esc(t.id)}" aria-label="${esc(t.n)}を減らす">−</button><output id="c-${esc(t.id)}">0</output><button type="button" data-p="${esc(t.id)}" aria-label="${esc(t.n)}を増やす">＋</button></div></div>`).join('')+'</div>').join('');
 
 function paint(){
   document.querySelectorAll('#chars button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===S.ch));
@@ -91,7 +106,7 @@ function rank(){
   const b0=Math.max(1e-9,sim(S,S.st,150,7).dps);
   const res=IT.map(t=>({t,v:sim(S,{...S.st,[t.id]:(S.st[t.id]||0)+1},150,7).dps/b0-1})).sort((a,b)=>b.v-a.v);
   const mx=Math.max(0.0001,res.length?res[0].v:0);
-  $('rank').innerHTML=res.map(({t,v})=>`<div class="bar"><span style="color:${rarCol(t.r)}">${esc(t.n)}</span><i style="width:${Math.max(0,v/mx*100).toFixed(1)}%;background:${rarCol(t.r)}"></i><span>${v>=0?'+':''}${(v*100).toFixed(1)}%</span></div>`).join('');
+  $('rank').innerHTML=res.map(({t,v})=>`<div class="bar"><span style="color:${rarCol(t.r)}">${icon(t)}${esc(t.n)}</span><i style="width:${Math.max(0,v/mx*100).toFixed(1)}%;background:${rarCol(t.r)}"></i><span>${v>=0?'+':''}${(v*100).toFixed(1)}%</span></div>`).join('');
 }
 function upd(){save();paint();run()}
 function switchSlot(k){if(k!=='A'&&k!=='B'||k===S.cur)return;save();S.cur=k;Object.assign(S,pick(S.slot[k]));upd()}
