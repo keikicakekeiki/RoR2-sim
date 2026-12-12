@@ -35,7 +35,7 @@
 <div class="grid">
 <div><label for="bd">基礎ダメージ</label><input id="bd" type="number" min="1" step="0.1"></div>
 <div><label for="co">スキル倍率 %</label><input id="co" type="number" min="1" step="1"></div>
-<div><label for="pc">プロック係数</label><input id="pc" type="number" min="0" max="2" step="0.05"></div>
+<div><label for="pc">プロック係数</label><input id="pc" type="number" min="0" max="5" step="0.05"></div>
 <div><label for="hps">攻撃回数/秒</label><input id="hps" type="number" min="0.1" step="0.1"></div>
 <div><label for="pel">1回のヒット数</label><input id="pel" type="number" min="1" max="20" step="1"></div>
 </div>
@@ -47,9 +47,9 @@
 <h2><span class="steps"><b>2</b></span>敵</h2>
 <div class="grid enemy">
 <div><label for="hp">敵のHP</label><input id="hp" type="number" min="1" step="100"></div>
-<div><label for="armor">敵のアーマー</label><input id="armor" type="number" min="0" step="5" inputmode="decimal" aria-describedby="armorNote"></div>
+<div><label for="armor">敵のアーマー</label><input id="armor" type="number" step="5" aria-describedby="armorNote"></div>
 </div>
-<p class="note" id="armorNote">ダメージは「100 ÷ (100 + アーマー)」倍になります。0なら軽減なし、100で半分です。</p>
+<p class="note" id="armorNote">ダメージは「100 ÷ (100 + アーマー)」倍になります。0なら軽減なし、100で半分です。マイナスにすると、ダメージが「2 − 100 ÷ (100 − アーマー)」倍に増えます(最大で2倍)。</p>
 <label class="chk"><input id="boss" type="checkbox">ボス(Armor-Piercing Roundsが効く)</label>
 <label class="chk"><input id="near" type="checkbox">13m以内(Focus Crystalが効く)</label>
 </div></section>
@@ -83,9 +83,10 @@
 <li>Crowbar、Armor-Piercing Rounds、Focus Crystal、Delicate Watchは、それぞれ別の倍率として掛け算します。プロックのダメージにも効きます。</li>
 <li>「合計(TOTAL)ダメージ」系のプロックは、元のヒットのダメージを基準にし、クリティカルも引き継ぎます。</li>
 <li>発動確率は「アイテムの確率 × 元のヒットのプロック係数」です。57 Leaf Cloverは1個ごとに抽選を1回やり直せます。</li>
-<li>連鎖したプロック(AtG 1.0、Charged 1.0、Molten 0.7)はさらに別のアイテムを発動させます。同じアイテムは1回の連鎖で1度だけです。</li>
+<li>連鎖したプロック(AtG 1.0、Charged 1.0、Molten 0.7、Sentient Meat Hook 0.33、Polylute 0.2)はさらに別のアイテムを発動させます。同じアイテムは1回の連鎖で1度だけです。</li>
+<li>Brilliant Behemothの爆発は、スキルのすべてのヒットで起きます。プロック係数は0なので、ほかのアイテムを発動させません。</li>
 <li>Ukuleleの雷は周りの別の敵に当たるものとして、単体DPSとは別枠で表示します。出血は3秒かけて入るダメージとして計上します。</li>
-<li>敵のアーマーがあると、すべてのダメージが「100 ÷ (100 + アーマー)」倍になります。</li>
+<li>敵のアーマーがあると、すべてのダメージが「100 ÷ (100 + アーマー)」倍になります。アーマーがマイナスのときは「2 − 100 ÷ (100 − アーマー)」倍です。</li>
 <li>比較モードでは、ビルドAとBを同じ敵・同じ乱数で計算して並べます。</li>
 </ul></details>
 </div></section>

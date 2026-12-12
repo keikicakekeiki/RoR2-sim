@@ -3,6 +3,8 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const F=['bd','lv','co','pc','hps','pel','hp','armor'];
+const NEG=['armor']; // 負の値を入れてよい欄(アーマーを下げる効果を試せるように)
+const r2=x=>+(+x).toFixed(2); // 表示用に小数第2位で丸める(例: 1/3 → 0.33)
 // ビルドA/Bごとに保存する値。敵の設定(hp, armor, boss, near)は A/B 共通
 const BK=['ch','sk','bd','co','pc','hps','pel','ac','lv','st'];
 const fromSkill=(c,k)=>{const s=CH[c].sk[k];return{ch:c,sk:k,bd:CH[c].bd,co:s[1],pc:s[2],hps:s[3],pel:s[4],ac:!!s[5]}};
@@ -27,7 +29,7 @@ if(!okBuild(S)||!S.slot||!okBuild(S.slot.A)||!okBuild(S.slot.B)){
   S.cur='A';S.cmp=false;S.slot={A:pick(S),B:pick(S)};
 }
 if(S.cur!=='A'&&S.cur!=='B')S.cur='A';
-if(typeof S.armor!=='number'||!(S.armor>=0))S.armor=0;
+if(typeof S.armor!=='number'||!Number.isFinite(S.armor))S.armor=0;
 const save=()=>{S.slot[S.cur]=pick(S);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const cfgOf=k=>k===S.cur?S:{...S,...S.slot[k]};
 
@@ -39,8 +41,8 @@ function paint(){
   document.querySelectorAll('#chars button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===S.ch));
   const c=CH[S.ch];
   $('skills').innerHTML=c.sk.map((s,i)=>`<button type="button" data-k="${i}" aria-pressed="${i===S.sk}">${esc(s[0])}</button>`).join('');
-  $('skinfo').textContent=`倍率${S.co}% × ${S.pel}ヒット、プロック係数${S.pc}、毎秒${S.hps}回${S.ac?'、必ずクリティカル':''}(目安)`;
-  F.forEach(f=>{if(document.activeElement!==$(f))$(f).value=S[f]});
+  $('skinfo').textContent=`倍率${r2(S.co)}% × ${S.pel}ヒット、プロック係数${r2(S.pc)}、毎秒${r2(S.hps)}回${S.ac?'、必ずクリティカル':''}(目安)`;
+  F.forEach(f=>{if(document.activeElement!==$(f))$(f).value=r2(S[f])});
   $('ac').checked=S.ac;$('boss').checked=S.boss;$('near').checked=S.near;$('cmp').checked=S.cmp;
   IT.forEach(t=>{const n=S.st[t.id]||0;$('c-'+t.id).textContent=n;$('t-'+t.id).classList.toggle('on',n>0)});
   // 比較モード
@@ -96,7 +98,7 @@ function switchSlot(k){if(k!=='A'&&k!=='B'||k===S.cur)return;save();S.cur=k;Obje
 
 $('chars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(S,fromSkill(+b.dataset.c,0));upd()});
 $('skills').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;Object.assign(S,fromSkill(S.ch,+b.dataset.k));upd()});
-F.forEach(f=>$(f).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(isNaN(v)||v<0)return;S[f]=v;upd()}));
+F.forEach(f=>$(f).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!Number.isFinite(v)||(v<0&&!NEG.includes(f)))return;S[f]=v;upd()}));
 ['ac','boss','near','cmp'].forEach(f=>$(f).addEventListener('change',e=>{S[f]=e.target.checked;upd()}));
 $('items').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.p||b.dataset.m;S.st[id]=Math.max(0,Math.min(99,(S.st[id]||0)+(b.dataset.p?1:-1)));upd()});
 $('builds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.st={...BUILDS[b.dataset.b].s};upd()});
