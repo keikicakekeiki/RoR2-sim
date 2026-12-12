@@ -25,8 +25,8 @@ function itemDef(id){
 // n個のときの1個目以降の値: v + vS×(n-1)
 const stackVal=(v,vS,n)=>(v||0)+(vS||0)*(n-1);
 // スタックで増える確率。stack が 'linear' なら p×個数、それ以外は双曲線 1-1/(1+p×個数)。
-// プロック係数は個数と同じく掛けてから式に入れる
-const stackChance=(d,n,pc)=>d.stack==='linear'?d.p*n*pc:1-1/(1+d.p*n*pc);
+// プロック係数は式で求めた確率に、あとから掛ける(ゲームの処理と同じ。data.js の想定とも一致)
+const stackChance=(d,n,pc)=>(d.stack==='linear'?d.p*n:1-1/(1+d.p*n))*pc;
 
 function sim(cfg,st,trials,seed){
   const g=k=>st[k]||0,R=rng(seed),luck=g('clover');
