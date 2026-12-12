@@ -51,6 +51,7 @@ const IT=[
 {id:'runald',n:"Runald's Band",r:'g',d:'400%以上のヒットで氷の爆発 合計250%(+250%)、10秒に1回',
   fx:[{t:'proc',src:'runald',stack:'always',dm:2.5,dmS:2.5,pc:0,min:4,cd:10}]},
   // 400%以上・合計250%(+250%)・10秒: 検索結果より(Wiki「Runald's Band」の抜粋)。スロー効果は省略。pc 0 は // 推定(Kjaro's Band と同じ)
+  // ゲームでは Kjaro's Band とクールダウンが共通(// 推定)。ここでは別々の10秒だが、条件と時間が同じなので同じヒットで一緒に発動し、結果は変わらない
 {id:'scope',n:'Laser Scope',r:'r',d:'クリ倍率 +1、クリ率 +5%',
   fx:[{t:'critDmg',v:1,vS:1},{t:'crit',v:0.05}]}, // 推定。要確認: Wiki「Laser Scope」。クリダメ+100%(+100%)、クリ率+5%(1個目のみ、Survivors of the Void で追加)
 {id:'clover',n:'57 Leaf Clover',r:'r',d:'確率の抽選を1回やり直す',
@@ -59,7 +60,9 @@ const IT=[
   fx:[{t:'proc',src:'behemoth',stack:'always',dm:0.6,dmS:0,pc:0}]}, // 推定。要確認: Wiki「Brilliant Behemoth」。合計60%、半径4m(+2.5m、単体の計算には関係しない)。重ねても倍率は増えない。プロック係数0(他アイテムを発動しない)
 {id:'icbm',n:'Pocket I.C.B.M.',r:'r',d:'ミサイル +2発、ダメージ +0%(+50%)',
   fx:[{t:'srcMul',src:['atg'],hits:2,v:0,vS:0.5}]},
-  // // 推定(Wiki「Pocket I.C.B.M.」で要確認)。ミサイル系アイテムとエクイップメントが +2発(1発ずつプロック)。2個目以降はミサイルのダメージ +50%ずつ
+  // レア度 r(レジェンダリー、Survivors of the Void で追加): 検索結果より(Wiki「Pocket I.C.B.M.」の抜粋でレジェンダリー、ロシア語版 Wiki の一覧でもレジェンダリー)。
+  //   旧 Wiki(fandom)の「Items」の一覧だけがアンコモンに載せているが、少数意見として採らなかった
+  // 効果の数値は // 推定(Wiki「Pocket I.C.B.M.」で要確認)。ミサイル系アイテムとエクイップメントが +2発(1発ずつプロック)。2個目以降はミサイルのダメージ +50%ずつ
 {id:'tesla',n:'Unstable Tesla Coil',r:'r',d:'0.5秒ごとに雷 200%、3体(+2)。10秒ごとにON/OFF',
   fx:[{t:'tick',src:'tesla',iv:0.5,dm:2,of:'base',on:10,off:10,tg:3,tgS:2,pc:0.3}]},
   // 200%・0.5秒ごと・3体(+2)・10秒ON/10秒OFF・pc 0.3: 検索結果より(攻略サイトとコミュニティ表。Wiki ではないので // 推定扱い)
